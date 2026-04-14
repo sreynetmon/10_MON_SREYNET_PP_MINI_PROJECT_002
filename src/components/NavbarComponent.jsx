@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
 import { Button } from "@heroui/react";
 import { useSession, signOut } from "next-auth/react";
-import { div } from "framer-motion/client";
 
 const centerLinks = [
   { href: "/", label: "Home" },
@@ -121,9 +120,9 @@ export default function NavbarComponent() {
 
         {/* Right Side: Auth & Cart */}
         <div className="z-10 flex items-center gap-2 sm:gap-3">
-          <div className="hidden items-center gap-2 sm:flex">
+          <div className="hidden items-center sm:flex">
             {user ? (
-              <>
+              <div className="group relative flex items-center">
                 <Link
                   href="/profile"
                   onClick={() => setOpen(false)}
@@ -134,13 +133,17 @@ export default function NavbarComponent() {
                   </div>
                   <span className="text-gray-900">Profile</span>
                 </Link>
-                <button
-                  onClick={() => {setOpen(false); signOut({ callbackUrl: "/" })}}
-                  className="text-sm w-20 h-10 border rounded-3xl bg-red-500 text-white"
-                >
-                  Logout
-                </button>
-                </>
+                <div className="absolute top-full right-0 hidden group-hover:block pt-2">
+                  <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-xl animate-in fade-in slide-in-from-top-2 duration-200">
+                    <button
+                      onClick={() => signOut({ callbackUrl: "/" })}
+                      className="flex h-10 w-40 items-center justify-center text-sm font-semibold text-gray-700 hover:bg-red-50 hover:text-red-600 transition"
+                    >
+                      Logout
+                    </button>
+                  </div>
+                </div>
+              </div>
             ) : (
               <>
                 <Link
@@ -209,18 +212,30 @@ export default function NavbarComponent() {
             <div className="my-2 border-t border-gray-100" />
 
             {user ? (
-              <Link
-                href="/profile"
-                onClick={() => setOpen(false)}
-                className="rounded-xl px-3 py-3 text-sm font-medium text-gray-700 hover:bg-gray-100 flex items-center gap-2"
-              >
-                <div className="h-6 w-6 rounded-full bg-lime-500 flex items-center justify-center text-[10px] text-white">
-                  {user.name?.charAt(0).toUpperCase()}
+              <div className="group relative flex items-center">
+                <Link
+                  href="/profile"
+                  // onClick={() => setOpen(false)}
+                  className="rounded-xl px-3 py-3 text-sm font-medium text-gray-700 hover:bg-gray-100 flex items-center gap-2"
+                >
+                  <div className="h-6 w-6 rounded-full bg-lime-500 flex items-center justify-center text-[10px] text-white">
+                    {user.name?.charAt(0).toUpperCase() || "U"}
+                    <span className="text-gray-900">Profile</span>
+                  </div>
+                </Link>
+                <div className="absolute top-full right-0 mt-0 hidden group-hover:block pt-2 w-32">
+                  <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-xl animate-in fade-in slide-in-from-top-2 duration-200">
+                    <button
+                      onClick={() => signOut({ callbackUrl: "/" })}
+                      className="flex h-11 w-full items-center justify-center text-sm font-semibold text-gray-700 hover:bg-red-50 hover:text-red-600 transition"
+                    >
+                      Logout
+                    </button>
+                  </div>
                 </div>
-                My Profile
-              </Link>
+              </div>
             ) : (
-              <>
+              <div>
                 <Link
                   href="/login"
                   onClick={() => setOpen(false)}
@@ -235,7 +250,7 @@ export default function NavbarComponent() {
                 >
                   Register
                 </Link>
-              </>
+              </div>
             )}
           </div>
         </div>

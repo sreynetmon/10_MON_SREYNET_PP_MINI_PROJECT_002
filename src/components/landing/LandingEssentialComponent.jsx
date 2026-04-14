@@ -8,14 +8,19 @@ import {
   products,
 } from "../../data/mockData";
 import ProductCardComponent from "../ProductCardComponent";
+import { useSession } from "next-auth/react";
+import { div } from "framer-motion/client";
 
 const PAGE_SIZE = 8;
 
 export default function LandingEssentialsGrid() {
+  const {data: session, status} = useSession();
+  const isLoggedIn = status === "authenticated";
+
   const [tab, setTab] = useState("All");
   const [showAll, setShowAll] = useState(false);
 
-  const filtered = filterProductsByEssentialsTab(products, tab);
+  const filtered = isLoggedIn ? filterProductsByEssentialsTab(products, tab) : [];
   const visible = showAll ? filtered : filtered.slice(0, PAGE_SIZE);
   const canLoadMore = !showAll && filtered.length > PAGE_SIZE;
 
@@ -35,7 +40,12 @@ export default function LandingEssentialsGrid() {
         role="tablist"
         aria-label="Product categories"
       >
-        {ESSENTIALS_TABS.map((label) => {
+        {!isLoggedIn ? (
+          <Button className="rounded-full bg-lime-400 px-8 py-2 text-sm font-bold text-gray-900 shadow-sm">
+            All
+          </Button>
+        ):(
+          ESSENTIALS_TABS.map((label) => {
           const on = tab === label;
           return (
             <Button
@@ -55,10 +65,13 @@ export default function LandingEssentialsGrid() {
               {label}
             </Button>
           );
-        })}
+        })
+        )}
       </div>
 
-      <div className="mt-12 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
+      {isLoggedIn ? (
+        <>
+        <div className="mt-12 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
         {visible.map((product, index) => (
           <ProductCardComponent product={product} key={index}/>
         ))}
@@ -77,6 +90,14 @@ export default function LandingEssentialsGrid() {
           >
             Load more
           </Button>
+        </div>
+      )} 
+        </>
+      ):(
+        <div className="mt-12 text-center">
+          <p className="text-gray-500 text-sm">
+            No product loaded - sign in or check that the API is running.
+          </p>
         </div>
       )}
     </section>

@@ -1,9 +1,11 @@
 
 import React from "react";
 import ProductCardComponent from "../ProductCardComponent";
+import Link from "next/link";
 
 
 export default function LandingBestSellerSectionComponent({ items }) {
+  const hasItems = items && items.length > 0;
   return (
     <section className="mx-auto w-full max-w-7xl py-16 lg:py-20">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
@@ -21,6 +23,21 @@ export default function LandingBestSellerSectionComponent({ items }) {
           <ProductCardComponent product={product} key={index} />
         ))}
       </div>
+
+      {hasItems ? (
+        <div className="mt-12 grid grid-cols-2 gap-4 md:grid-cols-4 lg:gap-6 px-4 sm:px-0">
+          {items.map((product, index) => (
+            <ProductCardComponent product={product} key={index} />
+          ))}
+        </div>
+      ): (
+        <div className="mt-12 flex flex-col items-center justify-center rounded-3xl border-2 border-dashed border-gray-100 py-24 text-center">
+          <p className="text-lg font-medium text-gray-400">
+            No best-selling products to show yet.
+          </p>
+        </div>
+      )
+    }
     </section>
   );
 }
